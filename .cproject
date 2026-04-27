@@ -29,7 +29,7 @@
                             </option>
                             <option id="com.ti.ccstudio.buildDefinitions.core.OPT_CODEGEN_VERSION.1729723267" superClass="com.ti.ccstudio.buildDefinitions.core.OPT_CODEGEN_VERSION" value="TICLANG_3.2.2.LTS" valueType="string"/>
                             <targetPlatform id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.targetPlatformDebug.489132882" name="Platform" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.targetPlatformDebug"/>
-                            <builder buildPath="${BuildDirectory}" id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.builderDebug.805891587" name="GNU Make.default" parallelBuildOn="true" parallelizationNumber="optimal" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.builderDebug"/>
+                            <builder buildPath="${BuildDirectory}" id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.builderDebug.805891587" keepEnvironmentInBuildfile="false" name="GNU Make" parallelBuildOn="true" parallelizationNumber="optimal" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.builderDebug"/>
                             <tool id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1660542907" name="Arm Compiler" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug">
                                 <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.ENDIAN_NESS__BIG_LITTLE.1283683018" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.ENDIAN_NESS__BIG_LITTLE" value="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.ENDIAN_NESS__BIG_LITTLE.MLITTLE_ENDIAN" valueType="enumerated"/>
                                 <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.INCLUDE_PATH.184395048" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.INCLUDE_PATH" valueType="includePath">
@@ -110,6 +110,7 @@
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/devices/cc13x2_cc26x2/inc"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/devices/cc13x2_cc26x2/driverlib"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/posix/ticlang"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/ota"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/kernel/tirtos7/packages"/>
                                 </option>
                                 <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.DEFINE.1537276980" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.DEFINE" valueType="definedSymbols">
@@ -205,7 +206,7 @@
                         </toolChain>
                     </folderInfo>
                     <sourceEntries>
-                        <entry excluding="Common/zcl/zcl_electrical_measurement.h|Common/zcl/zcl_electrical_measurement.c|Common/zcl/zcl_cert_data.c|Common/zcl/zcl_cc.h|Common/zcl/zcl_cc.c|Common/zcl/zcl_appliance_statistics.h|Common/zcl/zcl_appliance_statistics.c|Common/zcl/zcl_appliance_identification.h|Common/zcl/zcl_appliance_events_alerts.h|Common/zcl/zcl_appliance_events_alerts.c|Common/zcl/zcl_appliance_control.h|Common/zcl/zcl_appliance_control.c|Common/zcl/zcl_closures.h|Common/zcl/zcl_closures.c|Common/zcl/zcl_diagnostic.h|Common/zcl/zcl_diagnostic.c|README.html" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+                        <entry excluding="Common/zcl/zcl_ss.h|Common/zcl/zcl_ss.c|Common/zcl/zcl_se.h|Common/zcl/zcl_se.c|Common/zcl/zcl_power_profile.h|Common/zcl/zcl_power_profile.c|Common/zcl/zcl_poll_control.h|Common/zcl/zcl_poll_control.c|Common/zcl/zcl_pi.h|Common/zcl/zcl_telecommunication.h|Common/zcl/zcl_telecommunication.c|Common/zcl/zcl_retail.h|Common/zcl/zcl_retail.c|Common/zcl/zcl_electrical_measurement.h|Common/zcl/zcl_electrical_measurement.c|Common/zcl/zcl_cert_data.c|Common/zcl/zcl_cc.h|Common/zcl/zcl_cc.c|Common/zcl/zcl_appliance_statistics.h|Common/zcl/zcl_appliance_statistics.c|Common/zcl/zcl_appliance_identification.h|Common/zcl/zcl_appliance_events_alerts.h|Common/zcl/zcl_appliance_events_alerts.c|Common/zcl/zcl_appliance_control.h|Common/zcl/zcl_appliance_control.c|Common/zcl/zcl_closures.h|Common/zcl/zcl_closures.c|Common/zcl/zcl_diagnostic.h|Common/zcl/zcl_diagnostic.c|README.html" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
                     </sourceEntries>
                 </configuration>
             </storageModule>

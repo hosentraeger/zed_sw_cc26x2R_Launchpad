@@ -82,7 +82,7 @@ extern "C"
 /*********************************************************************
  * CONSTANTS
  */
-#define SAMPLESW_ENDPOINT               8
+#define SAMPLESW_ENDPOINT               1
 
 #define LIGHT_OFF                       0x00
 #define LIGHT_ON                        0x01

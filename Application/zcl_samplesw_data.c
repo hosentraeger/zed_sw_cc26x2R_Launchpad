@@ -123,7 +123,9 @@ const uint16_t zclSampleSw_onoffswconfig_clusterRevision = 0x0001;
 // Basic Cluster
 const uint8_t zclSampleSw_HWRevision = SAMPLESW_HWVERSION;
 const uint8_t zclSampleSw_ZCLVersion = SAMPLESW_ZCLVERSION;
-const uint8_t zclSampleSw_ManufacturerName[] = { 16, 'T','e','x','a','s','I','n','s','t','r','u','m','e','n','t','s' };
+uint8_t zclSampleSw_ManufacturerName[] = { 14, 'r','e','d','f','i','v','e','d','e','s','i','g','n','s' };
+uint8_t zclSampleSw_ModelId[] = { 21, 't','h','r','e','e','-','g','a','n','g','-','w','a','l','l','s','w','i','t','c','h' };
+
 const uint8_t zclSampleSw_PowerSource = POWER_SOURCE_MAINS_1_PHASE;
 uint8_t zclSampleSw_PhysicalEnvironment = PHY_UNSPECIFIED_ENV;
 
@@ -179,8 +181,17 @@ CONST zclAttrRec_t zclSampleSw_Attrs[] =
     { // Attribute record
       ATTRID_BASIC_MANUFACTURER_NAME,
       ZCL_DATATYPE_CHAR_STR,
-      ACCESS_CONTROL_READ,
+      ACCESS_CONTROL_READ | ACCESS_CONTROL_AUTH_READ,
       (void *)zclSampleSw_ManufacturerName
+    }
+  },
+  {
+    ZCL_CLUSTER_ID_GENERAL_BASIC,
+    { 
+      ATTRID_BASIC_MODEL_IDENTIFIER, 
+      ZCL_DATATYPE_CHAR_STR, 
+      ACCESS_CONTROL_READ | ACCESS_CONTROL_AUTH_READ, 
+      (void *)zclSampleSw_ModelId
     }
   },
   {
