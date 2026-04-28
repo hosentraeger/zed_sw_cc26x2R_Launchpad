@@ -126,6 +126,7 @@
 #include "cui.h"
 #endif
 #include <ti/drivers/apps/Button.h>
+#include <ti/drivers/apps/LED.h>
 #include "util_timer.h"
 
 #include "ti_zstack_config.h"
@@ -203,6 +204,9 @@ static uint8_t  appServiceTaskId;
 static uint32_t appServiceTaskEvents;
 
 static endPointDesc_t  zclSampleSwEpDesc = {0};
+static endPointDesc_t  zclSampleSwEpDesc2 = {0};
+static endPointDesc_t  zclSampleSwEpDesc3 = {0};
+static endPointDesc_t  zclSampleSwEpDesc4 = {0};
 
 #if ZG_BUILD_ENDDEVICE_TYPE
 static ClockP_Handle EndDeviceRejoinClkHandle;
@@ -234,6 +238,14 @@ static uint16_t zclSampleSw_BdbCommissioningModes;
 static uint8_t  remoteLightIsOn = LIGHT_UNKNOWN;
 static uint16_t remoteLightAddr = 0xFFFF;
 #endif
+
+// Handles für die Hardware
+Button_Handle buttonHandle[4];
+LED_Handle    ledHandle[4];
+
+// Zuordnung der Buttons zu den Endpunkten
+const uint8_t switchEndPoints[4] = {1, 2, 3, 4};
+uint32_t buttonStates = 0;
 
 /*********************************************************************
  * LOCAL FUNCTIONS
@@ -318,6 +330,10 @@ static DMMPolicy_AppCbs_t dmmPolicyAppCBs =
      zclSampleSw_dmmPausePolicyCb
 };
 #endif
+
+static void zclSampleSw_initHardware(void);
+static void user_buttonCallback(Button_Handle handle, Button_EventMask events);
+static void zclSampleSw_processButtons(uint32_t events);
 
 /*********************************************************************
  * CONSTANTS
@@ -511,6 +527,8 @@ static void zclSampleSw_initialization(void)
  */
 static void zclSampleSw_Init( void )
 {
+
+  zclSampleSw_initHardware();
   // Set destination address to indirect
   zclSampleSw_DstAddr.addrMode = (afAddrMode_t)AddrNotPresent;
   zclSampleSw_DstAddr.endPoint = 0;
@@ -530,6 +548,34 @@ static void zclSampleSw_Init( void )
 
   // Register the Application to receive the unprocessed Foundation command/response messages
   zclport_registerZclHandleExternal(SAMPLESW_ENDPOINT, zclSampleSw_ProcessIncomingMsg);
+
+  // --- REGISTRIERUNG ENDPUNKT 2 ---
+  static endPointDesc_t zclSampleSwEp2Desc; // Statisch, damit sie im Speicher bleibt
+  zclSampleSwEp2Desc.endPoint = SAMPLESW_ENDPOINT + 1;
+  zclSampleSwEp2Desc.simpleDesc = &zclSampleSw2_SimpleDesc;
+
+  zclport_registerEndpoint(appServiceTaskId, &zclSampleSwEp2Desc);
+  zcl_registerAttrList( SAMPLESW_ENDPOINT + 1, zclSampleSw_NumAdditionalEndpointsAttributes, zclSampleSw_AttrsEp2 );
+  zclGeneral_RegisterCmdCallbacks( SAMPLESW_ENDPOINT + 1, &zclSampleSw_CmdCallbacks );
+  zclport_registerZclHandleExternal( SAMPLESW_ENDPOINT + 1, zclSampleSw_ProcessIncomingMsg);
+
+  // --- REGISTRIERUNG ENDPUNKT 3 ---
+  static endPointDesc_t zclSampleSwEp3Desc;
+  zclSampleSwEp3Desc.endPoint = SAMPLESW_ENDPOINT + 2;
+  zclSampleSwEp3Desc.simpleDesc = &zclSampleSw3_SimpleDesc;
+  zclport_registerEndpoint(appServiceTaskId, &zclSampleSwEp3Desc);
+  zcl_registerAttrList( SAMPLESW_ENDPOINT + 2, zclSampleSw_NumAdditionalEndpointsAttributes, zclSampleSw_AttrsEp3 );
+  zclGeneral_RegisterCmdCallbacks( SAMPLESW_ENDPOINT + 2, &zclSampleSw_CmdCallbacks );
+  zclport_registerZclHandleExternal( SAMPLESW_ENDPOINT + 2, zclSampleSw_ProcessIncomingMsg);
+
+  // --- REGISTRIERUNG ENDPUNKT 4 ---
+  static endPointDesc_t zclSampleSwEp4Desc;
+  zclSampleSwEp4Desc.endPoint = SAMPLESW_ENDPOINT + 3;
+  zclSampleSwEp4Desc.simpleDesc = &zclSampleSw4_SimpleDesc;
+  zclport_registerEndpoint(appServiceTaskId, &zclSampleSwEp4Desc);
+  zcl_registerAttrList( SAMPLESW_ENDPOINT + 3, zclSampleSw_NumAdditionalEndpointsAttributes, zclSampleSw_AttrsEp4 );
+  zclGeneral_RegisterCmdCallbacks( SAMPLESW_ENDPOINT + 3, &zclSampleSw_CmdCallbacks );
+  zclport_registerZclHandleExternal( SAMPLESW_ENDPOINT + 3, zclSampleSw_ProcessIncomingMsg);
 
   //Write the bdb initialization parameters
   zclSampleSw_initParameters();
@@ -1001,6 +1047,11 @@ static void zclSampleSw_process_loop(void)
                 appServiceTaskEvents &= ~SAMPLEAPP_NWK_DISC_EVT;
             }
 #endif
+            if ( appServiceTaskEvents & SAMPLEAPP_BUTTON_EVT )
+            {
+                zclSampleSw_processButtons ( appServiceTaskEvents );
+                appServiceTaskEvents &= ~SAMPLEAPP_BUTTON_EVT;
+            }
         }
     }
 }
@@ -2175,3 +2226,74 @@ static void zclSampleSw_dmmPausePolicyCb(uint16_t pause)
     Zstackapi_pauseResumeDeviceReq(appServiceTaskId, &zstack_pauseResumeDeviceReq);
 }
 #endif
+
+static void zclSampleSw_initHardware(void) {
+    // Parameter initialisieren
+    Button_Params bparams;
+    Button_Params_init(&bparams);
+
+    // 2. Den Callback in die Parameter-Struktur schreiben
+    bparams.buttonEventMask = Button_EV_CLICKED;
+    bparams.buttonCallback = user_buttonCallback;
+
+    // 3. Buttons öffnen (jetzt mit nur 2 Argumenten)
+    buttonHandle[0] = Button_open(CONFIG_BUTTON_0, &bparams);
+    buttonHandle[1] = Button_open(CONFIG_BUTTON_1, &bparams);
+    buttonHandle[2] = Button_open(CONFIG_BUTTON_2, &bparams);
+    buttonHandle[3] = Button_open(CONFIG_BUTTON_4, &bparams);
+    // LEDs öffnen
+    LED_Params lParams;
+    LED_Params_init(&lParams);
+    ledHandle[0] = LED_open(CONFIG_LED_0, &lParams);
+    ledHandle[1] = LED_open(CONFIG_LED_1, &lParams);
+    ledHandle[2] = LED_open(CONFIG_LED_2, &lParams);
+    ledHandle[3] = LED_open(CONFIG_LED_3, &lParams);
+}
+
+static void user_buttonCallback(Button_Handle handle, Button_EventMask events)
+{
+    if (events & Button_EV_CLICKED) 
+    {
+        // 1. Das allgemeine Button-Event setzen
+        appServiceTaskEvents |= SAMPLEAPP_BUTTON_EVT;
+
+        // 2. Optional: Speichern, welcher Button gedrückt wurde
+        // Du kannst dafür ein separates Bitfeld nutzen, falls SAMPLEAPP_BUTTON_EVT
+        // nur als "Aufwacher" dient.
+        if (handle == buttonHandle[0]) buttonStates |= (1 << 0);
+        if (handle == buttonHandle[1]) buttonStates |= (1 << 1);
+        if (handle == buttonHandle[2]) buttonStates |= (1 << 2);
+        if (handle == buttonHandle[3]) buttonStates |= (1 << 3);
+
+        // 3. Den Task aufwecken
+        Semaphore_post(appSemHandle);
+    }
+}
+
+static void zclSampleSw_processButtons(uint32_t events)
+{
+    // Wir brauchen diese Struktur für den Frame-Counter
+    zstack_getZCLFrameCounterRsp_t Rsp;
+
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        if (buttonStates & (1 << i))
+        {
+            uint32_t key = HwiP_disable();
+            buttonStates &= ~(1 << i);
+            HwiP_restore(key);
+
+            uint8_t ep = i + 1;
+
+            // 1. Den aktuellen ZCL Frame Counter vom Stack abfragen
+            Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &Rsp);
+
+            // 2. Den Toggle-Befehl mit dem korrekten Counter senden
+            // Beachte: Das CUI nutzt "TRUE" für DisableDefaultResponse, das übernehmen wir
+            zclGeneral_SendOnOff_CmdToggle(ep, &zclSampleSw_DstAddr, TRUE, Rsp.zclFrameCounter);
+
+            // Lokales Feedback
+            LED_toggle(ledHandle[i]);
+        }
+    }
+}

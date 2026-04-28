@@ -36,9 +36,17 @@ const TRNG1        = TRNG.addInstance();
 const Button       = scripting.addModule("/ti/drivers/apps/Button");
 const Button1      = Button.addInstance();
 const Button2      = Button.addInstance();
+const Button3      = Button.addInstance();
+const Button4      = Button.addInstance();
+const Button5      = Button.addInstance();
+const Button6      = Button.addInstance();
 const LED          = scripting.addModule("/ti/drivers/apps/LED");
 const LED1         = LED.addInstance();
 const LED2         = LED.addInstance();
+const LED3         = LED.addInstance();
+const LED4         = LED.addInstance();
+const LED5         = LED.addInstance();
+const LED6         = LED.addInstance();
 const Settings     = scripting.addModule("/ti/posix/tirtos/Settings");
 const BIOS         = scripting.addModule("/ti/sysbios/BIOS");
 const Boot         = scripting.addModule("/ti/sysbios/family/arm/cc26xx/Boot");
@@ -107,6 +115,19 @@ Button2.$hardware     = system.deviceData.board.components["BTN-2"];
 Button2.gpioPin.$name = "CONFIG_GPIO_BTN2";
 Button2.gpioPin.pull  = "Pull Up";
 
+Button3.$name          = "CONFIG_BUTTON_0";
+Button3.button.$assign = "boosterpack.24";
+Button3.gpioPin.pull   = "Pull Up";
+
+Button4.$name          = "CONFIG_BUTTON_1";
+Button4.button.$assign = "boosterpack.31";
+
+Button5.$name          = "CONFIG_BUTTON_2";
+Button5.button.$assign = "boosterpack.23";
+
+Button6.$name          = "CONFIG_BUTTON_4";
+Button6.button.$assign = "boosterpack.11";
+
 LED1.$name         = "CONFIG_LED_RED";
 LED1.$hardware     = system.deviceData.board.components.LED_RED;
 LED1.gpioPin.$name = "CONFIG_GPIO_RLED";
@@ -114,6 +135,18 @@ LED1.gpioPin.$name = "CONFIG_GPIO_RLED";
 LED2.$name         = "CONFIG_LED_GREEN";
 LED2.$hardware     = system.deviceData.board.components.LED_GREEN;
 LED2.gpioPin.$name = "CONFIG_GPIO_GLED";
+
+LED3.$name          = "CONFIG_LED_0";
+LED3.ledPin.$assign = "boosterpack.26";
+
+LED4.$name          = "CONFIG_LED_1";
+LED4.ledPin.$assign = "boosterpack.25";
+
+LED5.$name          = "CONFIG_LED_2";
+LED5.ledPin.$assign = "boosterpack.27";
+
+LED6.$name          = "CONFIG_LED_3";
+LED6.ledPin.$assign = "boosterpack.2";
 
 const NVSSPI25XDevice                        = scripting.addModule("/ti/drivers/nvs/NVSSPI25XDevice", {}, false);
 const NVSSPI25XDevice1                       = NVSSPI25XDevice.addInstance({}, false);

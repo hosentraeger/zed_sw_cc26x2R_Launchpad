@@ -124,10 +124,12 @@ const uint16_t zclSampleSw_onoffswconfig_clusterRevision = 0x0001;
 const uint8_t zclSampleSw_HWRevision = SAMPLESW_HWVERSION;
 const uint8_t zclSampleSw_ZCLVersion = SAMPLESW_ZCLVERSION;
 uint8_t zclSampleSw_ManufacturerName[] = { 14, 'r','e','d','f','i','v','e','d','e','s','i','g','n','s' };
-uint8_t zclSampleSw_ModelId[] = { 21, 't','h','r','e','e','-','g','a','n','g','-','w','a','l','l','s','w','i','t','c','h' };
+uint8_t zclSampleSw_ModelId[] = { 17, '4','-','g','a','n','g','-','w','a','l','l','s','w','i','t','c','h' };
 
 const uint8_t zclSampleSw_PowerSource = POWER_SOURCE_MAINS_1_PHASE;
 uint8_t zclSampleSw_PhysicalEnvironment = PHY_UNSPECIFIED_ENV;
+
+uint8_t zclSampleSw_OnOff_State[MAX_WALLSWITCH_ENDPOINTS];
 
 // Identify Cluster
 uint16_t zclSampleSw_IdentifyTime = 0;
@@ -250,6 +252,15 @@ CONST zclAttrRec_t zclSampleSw_Attrs[] =
       ACCESS_CONTROL_READ | ACCESS_CLIENT,
       (void *)&zclSampleSw_onoff_clusterRevision
     }
+  },
+  {
+    ZCL_CLUSTER_ID_GENERAL_ON_OFF,
+    {
+      ATTRID_ON_OFF_ON_OFF,    // Die ID 0x0000 aus deinem Header
+      ZCL_DATATYPE_UINT8,       // Zigbee On/Off ist meist uint8 (0 oder 1)
+      ACCESS_CONTROL_READ | ACCESS_REPORTABLE, // Lesbar und meldefähig
+      (void *)&zclSampleSw_OnOff_State[0] // Der Verweis auf deine NEUE Variable
+    }
   }
 #if defined (OTA_CLIENT_INTEGRATED)
   ,{
@@ -356,6 +367,76 @@ CONST zclAttrRec_t zclSampleSw_Attrs[] =
 
 uint8_t CONST zclSampleSw_NumAttributes = ( sizeof(zclSampleSw_Attrs) / sizeof(zclSampleSw_Attrs[0]) );
 
+// Endpunkt 2-4 Attribut-Liste
+CONST zclAttrRec_t zclSampleSw_AttrsEp2[] =
+{
+  {
+    ZCL_CLUSTER_ID_GENERAL_ON_OFF,
+    {
+      ATTRID_CLUSTER_REVISION,
+      ZCL_DATATYPE_UINT16,
+      ACCESS_CONTROL_READ,
+      (void *)&zclSampleSw_basic_clusterRevision // Kann geteilt werden
+    }
+  },
+  {
+    ZCL_CLUSTER_ID_GENERAL_ON_OFF,
+    {
+      ATTRID_ON_OFF_ON_OFF,    // Die ID 0x0000 aus deinem Header
+      ZCL_DATATYPE_UINT8,       // Zigbee On/Off ist meist uint8 (0 oder 1)
+      ACCESS_CONTROL_READ | ACCESS_REPORTABLE, // Lesbar und meldefähig
+      (void *)&zclSampleSw_OnOff_State[1] // Der Verweis auf deine NEUE Variable
+    }
+  }
+};
+
+CONST zclAttrRec_t zclSampleSw_AttrsEp3[] =
+{
+  {
+    ZCL_CLUSTER_ID_GENERAL_ON_OFF,
+    {
+      ATTRID_CLUSTER_REVISION,
+      ZCL_DATATYPE_UINT16,
+      ACCESS_CONTROL_READ,
+      (void *)&zclSampleSw_basic_clusterRevision // Kann geteilt werden
+    }
+  },
+  {
+    ZCL_CLUSTER_ID_GENERAL_ON_OFF,
+    {
+      ATTRID_ON_OFF_ON_OFF,    // Die ID 0x0000 aus deinem Header
+      ZCL_DATATYPE_UINT8,       // Zigbee On/Off ist meist uint8 (0 oder 1)
+      ACCESS_CONTROL_READ | ACCESS_REPORTABLE, // Lesbar und meldefähig
+      (void *)&zclSampleSw_OnOff_State[2] // Der Verweis auf deine NEUE Variable
+    }
+  }
+};
+
+CONST zclAttrRec_t zclSampleSw_AttrsEp4[] =
+{
+  {
+    ZCL_CLUSTER_ID_GENERAL_ON_OFF,
+    {
+      ATTRID_CLUSTER_REVISION,
+      ZCL_DATATYPE_UINT16,
+      ACCESS_CONTROL_READ,
+      (void *)&zclSampleSw_basic_clusterRevision // Kann geteilt werden
+    }
+  },
+  {
+    ZCL_CLUSTER_ID_GENERAL_ON_OFF,
+    {
+      ATTRID_ON_OFF_ON_OFF,    // Die ID 0x0000 aus deinem Header
+      ZCL_DATATYPE_UINT8,       // Zigbee On/Off ist meist uint8 (0 oder 1)
+      ACCESS_CONTROL_READ | ACCESS_REPORTABLE, // Lesbar und meldefähig
+      (void *)&zclSampleSw_OnOff_State[3] // Der Verweis auf deine NEUE Variable
+    }
+  }
+};
+
+uint8_t CONST zclSampleSw_NumAdditionalEndpointsAttributes = ( sizeof(zclSampleSw_AttrsEp2) / sizeof(zclSampleSw_AttrsEp2[0]) );
+
+
 /*********************************************************************
  * SIMPLE DESCRIPTOR
  */
@@ -365,6 +446,7 @@ const cId_t zclSampleSw_InClusterList[] =
 {
   ZCL_CLUSTER_ID_GENERAL_BASIC,
   ZCL_CLUSTER_ID_GENERAL_IDENTIFY,
+//  ZCL_CLUSTER_ID_GENERAL_ON_OFF,
 };
 
 #define ZCLSAMPLESW_MAX_INCLUSTERS    ( sizeof( zclSampleSw_InClusterList ) / sizeof( zclSampleSw_InClusterList[0] ))
@@ -385,13 +467,53 @@ SimpleDescriptionFormat_t zclSampleSw_SimpleDesc =
 {
   SAMPLESW_ENDPOINT,                  //  int Endpoint;
   ZCL_HA_PROFILE_ID,                  //  uint16_t AppProfId[2];
-  ZCL_DEVICEID_ON_OFF_LIGHT_SWITCH,//  uint16_t AppDeviceId[2];
+  ZCL_DEVICEID_ON_OFF_LIGHT_SWITCH,   //  uint16_t AppDeviceId[2];
   SAMPLESW_DEVICE_VERSION,            //  int   AppDevVer:4;
   SAMPLESW_FLAGS,                     //  int   AppFlags:4;
   ZCLSAMPLESW_MAX_INCLUSTERS,         //  byte  AppNumInClusters;
   (cId_t *)zclSampleSw_InClusterList, //  byte *pAppInClusterList;
   ZCLSAMPLESW_MAX_OUTCLUSTERS,        //  byte  AppNumInClusters;
   (cId_t *)zclSampleSw_OutClusterList //  byte *pAppInClusterList;
+};
+
+// Endpunkt 2-4
+SimpleDescriptionFormat_t zclSampleSw2_SimpleDesc =
+{
+  SAMPLESW_ENDPOINT + 1,
+  ZCL_HA_PROFILE_ID,                  
+  ZCL_DEVICEID_ON_OFF_LIGHT_SWITCH,   
+  SAMPLESW_DEVICE_VERSION,            
+  SAMPLESW_FLAGS,                     
+  ZCLSAMPLESW_MAX_INCLUSTERS,         
+  (cId_t *)zclSampleSw_InClusterList, 
+  ZCLSAMPLESW_MAX_OUTCLUSTERS,        
+  (cId_t *)zclSampleSw_OutClusterList 
+};
+
+SimpleDescriptionFormat_t zclSampleSw3_SimpleDesc =
+{
+  SAMPLESW_ENDPOINT + 2,
+  ZCL_HA_PROFILE_ID,                  
+  ZCL_DEVICEID_ON_OFF_LIGHT_SWITCH,   
+  SAMPLESW_DEVICE_VERSION,            
+  SAMPLESW_FLAGS,                     
+  ZCLSAMPLESW_MAX_INCLUSTERS,         
+  (cId_t *)zclSampleSw_InClusterList, 
+  ZCLSAMPLESW_MAX_OUTCLUSTERS,        
+  (cId_t *)zclSampleSw_OutClusterList 
+};
+
+SimpleDescriptionFormat_t zclSampleSw4_SimpleDesc =
+{
+  SAMPLESW_ENDPOINT + 3,
+  ZCL_HA_PROFILE_ID,                  
+  ZCL_DEVICEID_ON_OFF_LIGHT_SWITCH,   
+  SAMPLESW_DEVICE_VERSION,            
+  SAMPLESW_FLAGS,                     
+  ZCLSAMPLESW_MAX_INCLUSTERS,         
+  (cId_t *)zclSampleSw_InClusterList, 
+  ZCLSAMPLESW_MAX_OUTCLUSTERS,        
+  (cId_t *)zclSampleSw_OutClusterList 
 };
 
 /*********************************************************************
@@ -429,5 +551,3 @@ void zclSampleSw_ResetAttributesToDefaultValues(void)
 
 /****************************************************************************
 ****************************************************************************/
-
-

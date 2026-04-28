@@ -83,6 +83,7 @@ extern "C"
  * CONSTANTS
  */
 #define SAMPLESW_ENDPOINT               1
+#define MAX_WALLSWITCH_ENDPOINTS        4
 
 #define LIGHT_OFF                       0x00
 #define LIGHT_ON                        0x01
@@ -113,6 +114,8 @@ extern "C"
 
 #define SAMPLEAPP_POLICY_UPDATE_EVT       0x0800
 
+
+
 #define SAMPLEAPP_END_DEVICE_REJOIN_DELAY 1000
 #define SAMPLEAPP_CONFIG_SYNC_TIMEOUT     500
 
@@ -120,6 +123,8 @@ extern "C"
 #define TL_BDB_FB_EVT                     0x0100
 #define TL_BDB_FB_DELAY                   16000
 #endif // defined ( BDB_TL_TARGET ) || defined (BDB_TL_INITIATOR)
+
+#define SAMPLEAPP_BUTTON_EVT     0x0040  // Ein Bit in deiner Event-Maske
 
 /*********************************************************************
  * MACROS
@@ -132,16 +137,21 @@ extern "C"
  * VARIABLES
  */
 extern SimpleDescriptionFormat_t zclSampleSw_SimpleDesc;
-
-extern SimpleDescriptionFormat_t zclSampleSw9_SimpleDesc;
+extern SimpleDescriptionFormat_t zclSampleSw2_SimpleDesc;
+extern SimpleDescriptionFormat_t zclSampleSw3_SimpleDesc;
+extern SimpleDescriptionFormat_t zclSampleSw4_SimpleDesc;
 
 extern CONST zclAttrRec_t zclSampleSw_Attrs[];
+extern CONST zclAttrRec_t zclSampleSw_AttrsEp2[];
+extern CONST zclAttrRec_t zclSampleSw_AttrsEp3[];
+extern CONST zclAttrRec_t zclSampleSw_AttrsEp4[];
 
 extern uint8_t  zclSampleSw_OnOff;
 
 extern uint16_t zclSampleSw_IdentifyTime;
 
 extern CONST uint8_t zclSampleSw_NumAttributes;
+extern CONST uint8_t zclSampleSw_NumAdditionalEndpointsAttributes;
 
 /*********************************************************************
  * FUNCTIONS
