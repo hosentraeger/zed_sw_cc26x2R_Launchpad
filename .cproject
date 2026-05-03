@@ -145,6 +145,10 @@
                                     <listOptionValue value="TIRTOS7_SUPPORT"/>
                                     <listOptionValue value="HEAPMGR_CONFIG=0x80"/>
                                     <listOptionValue value="HEAPMGR_SIZE=0x00"/>
+                                    <listOptionValue value="ZCL_LIGHTING"/>
+                                    <listOptionValue value="ZCL_LEVEL_CTRL"/>
+                                    <listOptionValue value="BDB_REPORTING"/>
+                                    <listOptionValue value="ZCL_LIGHT_LINK_ENHANCE"/>
                                 </option>
                                 <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.OPT_LEVEL.76002104" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.OPT_LEVEL" value="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.OPT_LEVEL.z" valueType="enumerated"/>
                                 <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.STD_C.130426951" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.STD_C" value="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.STD_C.gnu9x" valueType="enumerated"/>
@@ -205,6 +209,46 @@
                             </tool>
                         </toolChain>
                     </folderInfo>
+                    <fileInfo id="com.ti.ccstudio.buildDefinitions.TMS470.Default.567629710.Application/zcl_samplesw.c" name="zcl_samplesw.c" rcbsApplicability="disable" resourcePath="Application/zcl_samplesw.c" toolsToInvoke="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1660542907.2140970338">
+                        <tool id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1660542907.2140970338" name="Arm Compiler" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1660542907">
+                            <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.DEFINE.239999046" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.DEFINE" valueType="definedSymbols">
+                                <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_SYMBOLS}"/>
+                                <listOptionValue value="${SYSCONFIG_TOOL_SYMBOLS}"/>
+                                <listOptionValue value="ZCL_READ"/>
+                                <listOptionValue value="ZCL_DISCOVER"/>
+                                <listOptionValue value="ZCL_WRITE"/>
+                                <listOptionValue value="ZCL_BASIC"/>
+                                <listOptionValue value="ZCL_IDENTIFY"/>
+                                <listOptionValue value="ZCL_SCENES"/>
+                                <listOptionValue value="ZCL_GROUPS"/>
+                                <listOptionValue value="ZCL_ON_OFF"/>
+                                <listOptionValue value="ZCL_REPORT_DESTINATION_DEVICE"/>
+                                <listOptionValue value="TIMAC_ROM_PATCH"/>
+                                <listOptionValue value="xCUI_DISABLE"/>
+                                <listOptionValue value="MAX_STATUS_LINES=10"/>
+                                <listOptionValue value="ZSTACK_SECURITY"/>
+                                <listOptionValue value="BOARD_DISPLAY_USE_UART"/>
+                                <listOptionValue value="FREQ_2_4G"/>
+                                <listOptionValue value="OSAL_PORT2TIRTOS"/>
+                                <listOptionValue value="OSAL_PORT2TIRTOS_OSALMAP"/>
+                                <listOptionValue value="ZDO_API_BASIC"/>
+                                <listOptionValue value="TC_LINKKEY_JOIN"/>
+                                <listOptionValue value="NV_RESTORE"/>
+                                <listOptionValue value="NV_INIT"/>
+                                <listOptionValue value="FEATURE_NON_BEACON_MODE"/>
+                                <listOptionValue value="ZCL_STANDALONE"/>
+                                <listOptionValue value="MAX_DEVICE_TABLE_ENTRIES=50"/>
+                                <listOptionValue value="TIMAC_ROM_IMAGE_BUILD"/>
+                                <listOptionValue value="NVOCMP_NVPAGES=2"/>
+                                <listOptionValue value="TIRTOS7_SUPPORT"/>
+                                <listOptionValue value="HEAPMGR_CONFIG=0x80"/>
+                                <listOptionValue value="HEAPMGR_SIZE=0x00"/>
+                                <listOptionValue value="ZCL_LIGHTING"/>
+                                <listOptionValue value="ZCL_LEVEL_CTRL"/>
+                                <listOptionValue value="BDB_REPORTING"/>
+                            </option>
+                        </tool>
+                    </fileInfo>
                     <sourceEntries>
                         <entry excluding="Common/zcl/zcl_ss.h|Common/zcl/zcl_ss.c|Common/zcl/zcl_se.h|Common/zcl/zcl_se.c|Common/zcl/zcl_power_profile.h|Common/zcl/zcl_power_profile.c|Common/zcl/zcl_poll_control.h|Common/zcl/zcl_poll_control.c|Common/zcl/zcl_pi.h|Common/zcl/zcl_telecommunication.h|Common/zcl/zcl_telecommunication.c|Common/zcl/zcl_retail.h|Common/zcl/zcl_retail.c|Common/zcl/zcl_electrical_measurement.h|Common/zcl/zcl_electrical_measurement.c|Common/zcl/zcl_cert_data.c|Common/zcl/zcl_cc.h|Common/zcl/zcl_cc.c|Common/zcl/zcl_appliance_statistics.h|Common/zcl/zcl_appliance_statistics.c|Common/zcl/zcl_appliance_identification.h|Common/zcl/zcl_appliance_events_alerts.h|Common/zcl/zcl_appliance_events_alerts.c|Common/zcl/zcl_appliance_control.h|Common/zcl/zcl_appliance_control.c|Common/zcl/zcl_closures.h|Common/zcl/zcl_closures.c|Common/zcl/zcl_diagnostic.h|Common/zcl/zcl_diagnostic.c|README.html" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
                     </sourceEntries>

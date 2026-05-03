@@ -125,6 +125,8 @@ extern "C"
 #endif // defined ( BDB_TL_TARGET ) || defined (BDB_TL_INITIATOR)
 
 #define SAMPLEAPP_BUTTON_EVT     0x0040  // Ein Bit in deiner Event-Maske
+extern uint8_t zclSampleSw_ModeAttr;
+extern uint8_t zclSampleSw_ActionAttr;
 
 /*********************************************************************
  * MACROS

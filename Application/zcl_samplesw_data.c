@@ -130,6 +130,8 @@ const uint8_t zclSampleSw_PowerSource = POWER_SOURCE_MAINS_1_PHASE;
 uint8_t zclSampleSw_PhysicalEnvironment = PHY_UNSPECIFIED_ENV;
 
 uint8_t zclSampleSw_OnOff_State[MAX_WALLSWITCH_ENDPOINTS];
+uint8_t zclSampleSw_ModeAttr = 0;
+uint8_t zclSampleSw_ActionAttr = 0;
 
 // Identify Cluster
 uint16_t zclSampleSw_IdentifyTime = 0;
@@ -216,6 +218,24 @@ CONST zclAttrRec_t zclSampleSw_Attrs[] =
   },
   {
     ZCL_CLUSTER_ID_GENERAL_BASIC,
+    {
+      0x4000,
+      ZCL_DATATYPE_UINT8,
+      ( ACCESS_CONTROL_READ | ACCESS_REPORTABLE ),
+      (void *)&zclSampleSw_ModeAttr
+    }
+  },
+  {
+    ZCL_CLUSTER_ID_GENERAL_BASIC,
+    {
+      0x4001,
+      ZCL_DATATYPE_UINT8,
+      ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
+      (void *)&zclSampleSw_ActionAttr
+    }
+  },
+  {
+    ZCL_CLUSTER_ID_GENERAL_BASIC,
     {  // Attribute record
       ATTRID_CLUSTER_REVISION,
       ZCL_DATATYPE_UINT16,
@@ -223,7 +243,6 @@ CONST zclAttrRec_t zclSampleSw_Attrs[] =
       (void *)&zclSampleSw_basic_clusterRevision
     }
   },
-
   // *** Identify Cluster Attribute ***
   {
     ZCL_CLUSTER_ID_GENERAL_IDENTIFY,
@@ -456,8 +475,10 @@ const cId_t zclSampleSw_OutClusterList[] =
   ZCL_CLUSTER_ID_GENERAL_IDENTIFY,
   ZCL_CLUSTER_ID_GENERAL_ON_OFF,
   ZCL_CLUSTER_ID_GENERAL_GROUPS,
+  ZCL_CLUSTER_ID_GENERAL_LEVEL_CONTROL,  // Für Helligkeit (Modus A)
+  ZCL_CLUSTER_ID_LIGHTING_COLOR_CONTROL,  // Für Farbe/Farbtemp (Modus B)
 #if defined (OTA_CLIENT_INTEGRATED)
-  ZCL_CLUSTER_ID_OTA
+  ZCL_CLUSTER_ID_OTA,
 #endif
 };
 
@@ -467,7 +488,7 @@ SimpleDescriptionFormat_t zclSampleSw_SimpleDesc =
 {
   SAMPLESW_ENDPOINT,                  //  int Endpoint;
   ZCL_HA_PROFILE_ID,                  //  uint16_t AppProfId[2];
-  ZCL_DEVICEID_ON_OFF_LIGHT_SWITCH,   //  uint16_t AppDeviceId[2];
+  ZCL_DEVICEID_COLOR_DIMMER_SWITCH,   //  uint16_t AppDeviceId[2];
   SAMPLESW_DEVICE_VERSION,            //  int   AppDevVer:4;
   SAMPLESW_FLAGS,                     //  int   AppFlags:4;
   ZCLSAMPLESW_MAX_INCLUSTERS,         //  byte  AppNumInClusters;
@@ -481,7 +502,7 @@ SimpleDescriptionFormat_t zclSampleSw2_SimpleDesc =
 {
   SAMPLESW_ENDPOINT + 1,
   ZCL_HA_PROFILE_ID,                  
-  ZCL_DEVICEID_ON_OFF_LIGHT_SWITCH,   
+  ZCL_DEVICEID_COLOR_DIMMER_SWITCH,   
   SAMPLESW_DEVICE_VERSION,            
   SAMPLESW_FLAGS,                     
   ZCLSAMPLESW_MAX_INCLUSTERS,         
@@ -494,7 +515,7 @@ SimpleDescriptionFormat_t zclSampleSw3_SimpleDesc =
 {
   SAMPLESW_ENDPOINT + 2,
   ZCL_HA_PROFILE_ID,                  
-  ZCL_DEVICEID_ON_OFF_LIGHT_SWITCH,   
+  ZCL_DEVICEID_COLOR_DIMMER_SWITCH,   
   SAMPLESW_DEVICE_VERSION,            
   SAMPLESW_FLAGS,                     
   ZCLSAMPLESW_MAX_INCLUSTERS,         
@@ -507,7 +528,7 @@ SimpleDescriptionFormat_t zclSampleSw4_SimpleDesc =
 {
   SAMPLESW_ENDPOINT + 3,
   ZCL_HA_PROFILE_ID,                  
-  ZCL_DEVICEID_ON_OFF_LIGHT_SWITCH,   
+  ZCL_DEVICEID_COLOR_DIMMER_SWITCH,   
   SAMPLESW_DEVICE_VERSION,            
   SAMPLESW_FLAGS,                     
   ZCLSAMPLESW_MAX_INCLUSTERS,         

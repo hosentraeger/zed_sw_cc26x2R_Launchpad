@@ -98,6 +98,7 @@
 #include "zcl.h"
 #include "zcl_general.h"
 #include "zcl_ha.h"
+#include "zcl_lighting.h"
 
 #include "zcl_samplesw.h"
 #include "zcl_diagnostic.h"
@@ -246,6 +247,8 @@ LED_Handle    ledHandle[4];
 // Zuordnung der Buttons zu den Endpunkten
 const uint8_t switchEndPoints[4] = {1, 2, 3, 4};
 uint32_t buttonStates = 0;
+static uint8_t forceCounter = 0;
+
 
 /*********************************************************************
  * LOCAL FUNCTIONS
@@ -334,6 +337,12 @@ static DMMPolicy_AppCbs_t dmmPolicyAppCBs =
 static void zclSampleSw_initHardware(void);
 static void user_buttonCallback(Button_Handle handle, Button_EventMask events);
 static void zclSampleSw_processButtons(uint32_t events);
+ZStatus_t zclLighting_ColorControl_Send_MoveColorTemperatureCmd(uint8_t srcEP, afAddrType_t *dstAddr,
+                                                               uint8_t moveMode, uint16_t rate, 
+                                                               uint16_t colorTempMin, uint16_t colorTempMax,
+                                                               uint8_t disableDefaultRsp, uint8_t seqNum);
+
+void zclSampleSw_SendReport(uint16_t clusterID, uint16_t attrID, uint8_t dataType, uint8_t *data, uint8_t dataLen);
 
 /*********************************************************************
  * CONSTANTS
@@ -1034,7 +1043,7 @@ static void zclSampleSw_process_loop(void)
               zstack_getZCLFrameCounterRsp_t Rsp;
 
               Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &Rsp);
-              zclGeneral_SendOnOff_CmdToggle( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, TRUE, Rsp.zclFrameCounter );
+              zclGeneral_SendOnOff_CmdToggle( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, TRUE, Rsp.zclFrameCounter + forceCounter++ );
 
               appServiceTaskEvents &= ~SAMPLEAPP_POWER_TEST_TOGGLE_EVT;
             }
@@ -1200,11 +1209,11 @@ static void setLightAttrCb(RemoteDisplayLightAttr_t lightAttr,
 
             if(*((uint8_t*)value) == 0)
             {
-                zclGeneral_SendOnOff_CmdOff( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, FALSE, Rsp.zclFrameCounter );
+                zclGeneral_SendOnOff_CmdOff( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, FALSE, Rsp.zclFrameCounter + forceCounter++ );
             }
             else
             {
-                zclGeneral_SendOnOff_CmdOn( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, FALSE, Rsp.zclFrameCounter );
+                zclGeneral_SendOnOff_CmdOn( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, FALSE, Rsp.zclFrameCounter + forceCounter++ );
             }
 
             break;
@@ -2124,7 +2133,7 @@ void zclSampleSw_actionToggleLight(const int32_t _itemEntry)
 
     Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &Rsp);
 
-    zclGeneral_SendOnOff_CmdToggle( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, TRUE, Rsp.zclFrameCounter );
+    zclGeneral_SendOnOff_CmdToggle( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, TRUE, Rsp.zclFrameCounter + forceCounter++ );
 }
 
 
@@ -2145,7 +2154,7 @@ void zclSampleSw_UiActionSwDiscoverable(const int32_t _itemEntry)
     dstAddr.addrMode = afAddr16Bit;
     dstAddr.addr.shortAddr = Rsp.nwkAddr;
 
-    zclGeneral_SendIdentify(SAMPLESW_ENDPOINT, &dstAddr,60, TRUE, zclCounterRsp.zclFrameCounter);
+    zclGeneral_SendIdentify(SAMPLESW_ENDPOINT, &dstAddr,60, TRUE, zclCounterRsp.zclFrameCounter + forceCounter++);
 }
 
 #ifndef CUI_DISABLE
@@ -2172,10 +2181,10 @@ static void zclSampleSw_processKey(uint8_t key, Button_EventMask buttonEvents)
         }
         if(key == CONFIG_BTN_RIGHT)
         {
-            zstack_getZCLFrameCounterRsp_t rsp;
+            zstack_getZCLFrameCounterRsp_t Rsp;
 
-            Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &rsp);
-            zclGeneral_SendOnOff_CmdToggle( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, FALSE, rsp.zclFrameCounter );
+            Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &Rsp);
+            zclGeneral_SendOnOff_CmdToggle( SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr, FALSE, Rsp.zclFrameCounter + forceCounter++ );
         }
     }
 }
@@ -2232,8 +2241,24 @@ static void zclSampleSw_initHardware(void) {
     Button_Params bparams;
     Button_Params_init(&bparams);
 
-    // 2. Den Callback in die Parameter-Struktur schreiben
-    bparams.buttonEventMask = Button_EV_CLICKED;
+    // Entprellung (Standard 20-50ms)
+    bparams.debounceDuration = 30; 
+
+    // Ab wann gilt ein Druck als "Long"?
+    // 500ms fühlt sich oft knackiger an als die Standard-Sekunde
+    bparams.longPressDuration = 500; 
+
+    // Wie viel Zeit hat der User für den zweiten Klick?
+    // 300ms ist ein guter Kompromiss zwischen Schnelligkeit und Fehlertoleranz
+    bparams.doublePressDetectiontimeout = 300; 
+
+    // Die Events abonnieren (WICHTIG!)
+    bparams.buttonEventMask = Button_EV_CLICKED | 
+                              Button_EV_DOUBLECLICKED | 
+                              Button_EV_LONGPRESSED | 
+                              Button_EV_RELEASED;
+
+    // Deinen Callback registrieren
     bparams.buttonCallback = user_buttonCallback;
 
     // 3. Buttons öffnen (jetzt mit nur 2 Argumenten)
@@ -2252,48 +2277,181 @@ static void zclSampleSw_initHardware(void) {
 
 static void user_buttonCallback(Button_Handle handle, Button_EventMask events)
 {
-    if (events & Button_EV_CLICKED) 
-    {
-        // 1. Das allgemeine Button-Event setzen
-        appServiceTaskEvents |= SAMPLEAPP_BUTTON_EVT;
-
-        // 2. Optional: Speichern, welcher Button gedrückt wurde
-        // Du kannst dafür ein separates Bitfeld nutzen, falls SAMPLEAPP_BUTTON_EVT
-        // nur als "Aufwacher" dient.
-        if (handle == buttonHandle[0]) buttonStates |= (1 << 0);
-        if (handle == buttonHandle[1]) buttonStates |= (1 << 1);
-        if (handle == buttonHandle[2]) buttonStates |= (1 << 2);
-        if (handle == buttonHandle[3]) buttonStates |= (1 << 3);
-
-        // 3. Den Task aufwecken
-        Semaphore_post(appSemHandle);
-    }
-}
-
-static void zclSampleSw_processButtons(uint32_t events)
-{
-    // Wir brauchen diese Struktur für den Frame-Counter
-    zstack_getZCLFrameCounterRsp_t Rsp;
-
     for (uint8_t i = 0; i < 4; i++)
     {
-        if (buttonStates & (1 << i))
+        if (handle == buttonHandle[i])
         {
-            uint32_t key = HwiP_disable();
-            buttonStates &= ~(1 << i);
-            HwiP_restore(key);
-
-            uint8_t ep = i + 1;
-
-            // 1. Den aktuellen ZCL Frame Counter vom Stack abfragen
-            Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &Rsp);
-
-            // 2. Den Toggle-Befehl mit dem korrekten Counter senden
-            // Beachte: Das CUI nutzt "TRUE" für DisableDefaultResponse, das übernehmen wir
-            zclGeneral_SendOnOff_CmdToggle(ep, &zclSampleSw_DstAddr, TRUE, Rsp.zclFrameCounter);
-
-            // Lokales Feedback
-            LED_toggle(ledHandle[i]);
+            // Wir speichern das Event im jeweiligen Byte:
+            // Button 0: Bits 0-7, Button 1: Bits 8-15, etc.
+            buttonStates |= ((uint32_t)events << (i * 8));
+            
+            appServiceTaskEvents |= SAMPLEAPP_BUTTON_EVT;
+            Semaphore_post(appSemHandle);
+            break;
         }
     }
 }
+
+// Definition der Modi
+#define MODE_BRIGHTNESS 0
+#define MODE_COLORTEMP  1
+#define MODE_HUE        2
+#define MODE_DOWN       0
+#define MODE_UP         1
+
+static uint8_t currentControlMode[4] = { MODE_BRIGHTNESS, MODE_BRIGHTNESS, MODE_BRIGHTNESS, MODE_BRIGHTNESS };
+static uint8_t currentControlDirection[4] = { MODE_DOWN, MODE_DOWN, MODE_DOWN, MODE_DOWN };
+
+static void zclSampleSw_processButtons(uint32_t events)
+{
+    zstack_getZCLFrameCounterRsp_t Rsp;
+    Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &Rsp);
+
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        // Extrahiere das 8-Bit Event-Fenster für den aktuellen Button
+        uint8_t btnEvents = (buttonStates >> (i * 8)) & 0xFF;
+        
+        if (btnEvents == 0) continue;
+
+        // Atomares Löschen der verarbeiteten Events
+        uint32_t key = HwiP_disable();
+        buttonStates &= ~(0xFF << (i * 8));
+        HwiP_restore(key);
+
+        uint8_t ep = i + 1;
+      
+        // --- 1. DOUBLE CLICK: Modus umschalten & LED Feedback ---
+        if (btnEvents & Button_EV_DOUBLECLICKED)
+        {
+            currentControlMode[i]++;
+            if (currentControlMode[i] > MODE_HUE) currentControlMode[i] = MODE_BRIGHTNESS;
+            //Den Modus an z2m melden ---
+            // Wir nutzen hier eine Hilfsvariable, die wir als Attribut reporten
+            zclSampleSw_ModeAttr = currentControlMode[i]; 
+            zclSampleSw_ActionAttr = 2; // 2 = double
+            // bdb_RepChangedAttrValue(SAMPLESW_ENDPOINT, ZCL_CLUSTER_ID_GENERAL_BASIC, 0x0010);
+            // bdb_RepChangedAttrValue(SAMPLESW_ENDPOINT, ZCL_CLUSTER_ID_GENERAL_BASIC, ATTRID_BASIC_PHYSICAL_ENVIRONMENT);
+            //zclSampleSw_SendReport(ZCL_CLUSTER_ID_GENERAL_BASIC, 0x0011, ZCL_DATATYPE_UINT8, &zclSampleSw_ModeAttr, 1);
+            //zclSampleSw_SendReport(ZCL_CLUSTER_ID_GENERAL_BASIC, 0x0010, ZCL_DATATYPE_UINT8, &zclSampleSw_ActionAttr, 1);
+
+            // LED Feedback: 2, 3 oder 4 Mal blinken
+            uint8_t blinkCount = currentControlMode[i] + 2;
+            for (uint8_t b = 0; b < (blinkCount * 2); b++) {
+                LED_toggle(ledHandle[i]);
+                Task_sleep(150 * (1000 / Clock_tickPeriod)); // 150ms Pause
+            }
+            continue; // Nach Modus-Wechsel keine weitere Aktion für diesen Event-Zyklus
+        }
+
+        // --- 2. CLICK: Normales Toggle (An/Aus) ---
+        if (btnEvents & Button_EV_CLICKED)
+        {
+            zclGeneral_SendOnOff_CmdToggle(ep, &zclSampleSw_DstAddr, TRUE, Rsp.zclFrameCounter);
+            LED_toggle(ledHandle[i]);
+        }
+
+        // --- 3. LONGPRESS: Starten der kontinuierlichen Änderung ---
+        if (btnEvents & Button_EV_LONGPRESSED)
+        {
+            currentControlDirection[i] = currentControlDirection[i] == MODE_DOWN ? MODE_UP : MODE_DOWN;
+            zclSampleSw_ActionAttr = 4; // 4 = hold
+            // zclSampleSw_SendReport(ZCL_CLUSTER_ID_GENERAL_BASIC, 0x0010, ZCL_DATATYPE_UINT8, &zclSampleSw_ActionAttr, 1);
+            Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &Rsp);
+            if (currentControlMode[i] == MODE_BRIGHTNESS) 
+            {
+                // Dimmen: Richtung UP, Rate 30
+                zclGeneral_SendLevelControlMove(ep, &zclSampleSw_DstAddr, currentControlDirection[i] == MODE_DOWN ? LEVEL_MOVE_DOWN : LEVEL_MOVE_UP, 30, TRUE, Rsp.zclFrameCounter);
+            } 
+            else if (currentControlMode[i] == MODE_COLORTEMP) 
+            {
+              // Wir nutzen MoveToColorTemperature mit einer Transition Time von 0 für sofortiges Starten
+              // Oder falls vorhanden: zclLighting_ColorControl_Send_MoveColorTemperatureCmd
+              // Da deine Library oben nur MoveTo auflistet, hier die Move-Variante (falls in deiner lib):
+              zclLighting_ColorControl_Send_MoveColorTemperatureCmd(ep, &zclSampleSw_DstAddr, currentControlDirection[i] == MODE_DOWN ? 0x03 : 0x01, 20, 0, 0, TRUE, Rsp.zclFrameCounter);
+            }
+            else if (currentControlMode[i] == MODE_HUE) 
+            {
+                // Farbkreis: Richtung UP, Rate 20
+                zclLighting_ColorControl_Send_MoveHueCmd(ep, &zclSampleSw_DstAddr, currentControlDirection[i] == MODE_DOWN ? LIGHTING_MOVE_HUE_DOWN : LIGHTING_MOVE_HUE_UP, 20, TRUE, Rsp.zclFrameCounter);
+            }
+        }
+
+        // --- 4. RELEASE: Stoppen der Bewegung ---
+        if (btnEvents & Button_EV_RELEASED)
+        {
+            zclSampleSw_ActionAttr = 5; // 5 = release
+            // zclSampleSw_SendReport(ZCL_CLUSTER_ID_GENERAL_BASIC, 0x0010, ZCL_DATATYPE_UINT8, &zclSampleSw_ActionAttr, 1);
+            Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &Rsp);
+            if (currentControlMode[i] == MODE_BRIGHTNESS) {
+                zclGeneral_SendLevelControlStop(ep, &zclSampleSw_DstAddr, TRUE, Rsp.zclFrameCounter);
+            }
+            else if (currentControlMode[i] == MODE_COLORTEMP) {
+                zclLighting_ColorControl_Send_MoveColorTemperatureCmd(ep, &zclSampleSw_DstAddr, 0x00, 20, 0, 0, TRUE, Rsp.zclFrameCounter);
+            } else if (currentControlMode[i] == MODE_HUE) {
+                zclLighting_ColorControl_Send_MoveHueCmd(ep, &zclSampleSw_DstAddr, LIGHTING_MOVE_HUE_STOP, 20, TRUE, Rsp.zclFrameCounter);
+            }
+        }
+    }
+}
+
+ZStatus_t zclLighting_ColorControl_Send_MoveColorTemperatureCmd(uint8_t srcEP, afAddrType_t *dstAddr,
+                                                               uint8_t moveMode, uint16_t rate, 
+                                                               uint16_t colorTempMin, uint16_t colorTempMax,
+                                                               uint8_t disableDefaultRsp, uint8_t seqNum)
+{
+uint8_t buf[7]; // 1 + 2 + 2 + 2
+
+  buf[0] = moveMode;
+  buf[1] = LO_UINT16(rate);
+  buf[2] = HI_UINT16(rate);
+  buf[3] = LO_UINT16(colorTempMin);
+  buf[4] = HI_UINT16(colorTempMin);
+  buf[5] = LO_UINT16(colorTempMax); // Hinzugefügt
+  buf[6] = HI_UINT16(colorTempMax); // Hinzugefügt
+  
+  return zcl_SendCommand(srcEP, dstAddr, ZCL_CLUSTER_ID_LIGHTING_COLOR_CONTROL,
+                         COMMAND_COLOR_CONTROL_MOVE_COLOR_TEMPERATURE, TRUE,
+                         ZCL_FRAME_CLIENT_SERVER_DIR, disableDefaultRsp, 0, seqNum, 5, buf);
+}
+
+// Hilfsfunktion zum direkten Senden eines Attribut-Reports an den Coordinator
+void zclSampleSw_SendReport(uint16_t clusterID, uint16_t attrID, uint8_t dataType, uint8_t *data, uint8_t dataLen)
+{
+    // Wir legen einen Buffer auf dem Stack an, der groß genug für 
+    // die Header-Struktur und ein Attribut-Element ist.
+    uint8_t reportBuf[sizeof(zclReportCmd_t) + sizeof(zclAttribute_t)];
+    zclReportCmd_t *pReportCmd = (zclReportCmd_t *)reportBuf;
+
+    pReportCmd->numAttr = 1;
+    pReportCmd->attrList[0].attrID = attrID;
+    pReportCmd->attrList[0].dataType = dataType;
+    pReportCmd->attrList[0].attrData = data;
+
+    zstack_getZCLFrameCounterRsp_t Rsp;
+    Zstackapi_getZCLFrameCounterReq(appServiceTaskId, &Rsp);
+
+    // Der Versand erfolgt direkt an den Coordinator (zclSampleSw_DstAddr)
+    zcl_SendReportCmd(SAMPLESW_ENDPOINT, &zclSampleSw_DstAddr,
+                      clusterID, pReportCmd,
+                      ZCL_FRAME_SERVER_CLIENT_DIR, TRUE, Rsp.zclFrameCounter + forceCounter++);
+}
+
+/**
+HINWEIS:
+Properties / Build / Tools / Arm Compiler / Predefined Symbols:
+ZCL_LIGHTING
+ZCL_LEVEL_CTRL
+BDB_REPORTING
+CUI_DISABLE
+
+TODO Longpress führt Aktion durch, DblClk wechselt Modus
+TODO Funktionen per Zigbee Modus einstellbar für jeden Switch:
+      Click: OFF|ON|TOGGLE
+      Double Click: BRIGHTNESS|COLORTEMP|COLOR
+      Long Press: DOWN|UP|TOGGLE
+TODO Taster-Anzahl aus Hardware erkennen
+TODO CUI deaktivieren
+TODO Code auf CC2652RB übertragen
+Filenames und Bezeichner ändern
+ */
